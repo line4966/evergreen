@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evergreen — Sustainable City</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10251f;
+      --panel: #19362d;
+      --panel-light: #214538;
+      --text: #eff8ed;
+      --muted: #b7cfc0;
+      --green: #88db9c;
+      --gold: #f2cf79;
+      --red: #ff9384;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      background: radial-gradient(ellipse at top, #244d3b, var(--bg) 70%);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    main { max-width: 1200px; margin: auto; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: clamp(2rem, 5vw, 3rem); }
+    h2 { font-size: 1.2rem; }
+    h3 { margin-bottom: 6px; }
+    .subtitle, .muted { color: var(--muted); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: start;
+      margin-top: 18px;
+    }
+
+    .main-column { min-width: 0; }
+
+    .panel {
+      margin: 0 0 18px;
+      padding: 20px;
+      border: 1px solid #ffffff1a;
+      border-radius: 16px;
+      background: #19362def;
+      box-shadow: 0 12px 30px #0002;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--panel-light);
+    }
+
+    .stat span { display: block; color: var(--muted); font-size: .88rem; }
+    .stat strong { display: block; margin-top: 4px; font-size: 1.15rem; }
+
+    .meter {
+      height: 10px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #10251f;
+    }
+
+    .meter div {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+      transition: width .3s;
+    }
+
+    button {
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: #10251f;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { filter: brightness(1.08); }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+
+    .project-section,
+    .sidebar-section {
+      margin-top: 12px;
+      border: 1px solid #ffffff18;
+      border-radius: 12px;
+      background: #10251f66;
+      overflow: hidden;
+    }
+
+    .project-section summary,
+    .sidebar-section summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-weight: 800;
+      list-style: none;
+      background: var(--panel-light);
+    }
+
+    .project-section summary::-webkit-details-marker,
+    .sidebar-section summary::-webkit-details-marker { display: none; }
+
+    .project-section summary::after,
+    .sidebar-section summary::after {
+      content: "+";
+      color: var(--gold);
+      font-size: 1.25rem;
+    }
+
+    .project-section[open] summary::after,
+    .sidebar-section[open] summary::after { content: "−"; }
+
+    .sidebar-section-content { padding: 12px; }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .project {
+      padding: 16px;
+      border: 1px solid #ffffff18;
+      border-radius: 12px;
+      background: var(--panel-light);
+    }
+
+    .project.harmful {
+      border: 2px solid var(--red);
+      background: #482d2b;
+    }
+
+    .project p {
+      min-height: 48px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .project button { width: 100%; }
+
+    .risk-label {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #28120f;
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-color: #88db9c #10251f;
+      scrollbar-width: thin;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #ffffff1a;
+      border-radius: 16px;
+      background: #19362def;
+      box-shadow: 0 12px 30px #0002;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sidebar-header h2 { margin: 0; font-size: 1rem; }
+
+    .toggle-sidebar {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      background: var(--panel-light);
+      color: var(--text);
+    }
+
+    .sidebar-content .panel {
+      padding: 16px;
+      background: var(--panel-light);
+      box-shadow: none;
+    }
+
+    .sidebar-content .panel:last-child { margin-bottom: 0; }
+
+    .button-stack {
+      display: grid;
+      gap: 8px;
+    }
+
+    .end-turn { width: 100%; background: var(--gold); }
+    .restart { width: 100%; background: #d3ded5; }
+    .loan-button { width: 100%; background: #a9c5ff; }
+
+    #log {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 8px;
+      scrollbar-color: #88db9c #10251f;
+      scrollbar-width: thin;
+    }
+
+    .event, .achievement {
+      padding: 8px 0;
+      border-bottom: 1px solid #ffffff14;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      font-size: .9rem;
+    }
+
+    .event:last-child, .achievement:last-child { border-bottom: 0; }
+    .warning { color: var(--red); }
+    .good-news { color: var(--green); }
+    .achievement.completed { color: var(--gold); }
+
+    .layout.sidebar-collapsed {
+      grid-template-columns: minmax(0, 1fr) 64px;
+    }
+
+    .sidebar.collapsed .sidebar-content,
+    .sidebar.collapsed .sidebar-title { display: none; }
+
+    .sidebar.collapsed .sidebar-header {
+      justify-content: center;
+      margin: 0;
+    }
+
+    .sidebar.collapsed .toggle-sidebar {
+      width: 36px;
+      padding: 8px 0;
+    }
+
+    #result { margin: 12px 0 0; font-size: 1rem; font-weight: 700; }
+
+    .difficulty-screen, .modal, .game-over {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #07130eef;
+    }
+
+    .difficulty-screen[hidden], .modal[hidden], .game-over[hidden] {
+      display: none;
+    }
+
+    .difficulty-card, .modal-card, .game-over-card {
+      width: min(100%, 560px);
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      border: 2px solid var(--green);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 16px 50px #0008;
+    }
+
+    .difficulty-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .difficulty-choice {
+      min-height: 100px;
+      text-align: left;
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid #ffffff24;
+    }
+
+    .difficulty-choice strong, .difficulty-choice span { display: block; }
+    .difficulty-choice span {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .modal { z-index: 35; }
+    .modal-card { width: min(100%, 520px); }
+    .modal-card h2 { color: var(--green); font-size: 1.7rem; }
+    .summary-list { padding-left: 22px; color: var(--muted); }
+    .summary-list li { margin: 8px 0; }
+    .continue-button { width: 100%; background: var(--gold); }
+
+    .game-over { z-index: 40; text-align: center; }
+    .game-over-card { width: min(100%, 460px); border-color: var(--red); }
+    .game-over h2 { color: var(--red); font-size: 2.3rem; }
+    .game-over button { width: 100%; background: var(--gold); }
+
+    @media (max-width: 850px) {
+      .layout, .layout.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+      .sidebar {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+      }
+      .sidebar.collapsed {
+        justify-self: end;
+        width: max-content;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 20px 12px; }
+      .panel { padding: 16px; }
+      .sidebar { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+<div id="difficulty-screen" class="difficulty-screen" role="dialog"
+     aria-modal="true" aria-labelledby="difficulty-title" hidden>
+  <div class="difficulty-card">
+    <h2 id="difficulty-title">Choose your difficulty</h2>
+    <p class="muted">Pick a starting budget and population for your mayoral challenge.</p>
+    <div class="difficulty-options">
+      <button class="difficulty-choice" onclick="startDifficulty('easy')">
+        <strong>Easy</strong><span>$200,000 · 20 residents</span>
+      </button>
+      <button class="difficulty-choice" onclick="startDifficulty('medium')">
+        <strong>Medium</strong><span>$150,000 · 10 residents</span>
+      </button>
+      <button class="difficulty-choice" onclick="startDifficulty('hard')">
+        <strong>Hard</strong><span>$100,000 · 5 residents</span>
+      </button>
+      <button class="difficulty-choice" onclick="startDifficulty('extraHard')">
+        <strong>Extra Hard</strong><span>$50,000 · 1 resident</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="game-over" class="game-over" role="alertdialog"
+     aria-modal="true" aria-labelledby="game-over-title" hidden>
+  <div class="game-over-card">
+    <h2 id="game-over-title">GAME OVER</h2>
+    <p id="game-over-message"></p>
+    <button onclick="restartGame()">Return to difficulty selection</button>
+  </div>
+</div>
+
+<div id="year-summary" class="modal" role="dialog" aria-modal="true"
+     aria-labelledby="summary-title" hidden>
+  <div class="modal-card">
+    <h2 id="summary-title">Year summary</h2>
+    <p id="summary-subtitle" class="muted"></p>
+    <ul id="summary-list" class="summary-list"></ul>
+    <button class="continue-button" onclick="closeYearSummary()">Continue</button>
+  </div>
+</div>
+
+<main>
+  <header>
+    <h1>🌱 Evergreen</h1>
+    <p class="subtitle">Build a thriving city without spending its future.</p>
+  </header>
+
+  <div id="layout" class="layout">
+    <div class="main-column">
+      <section class="panel">
+        <h2>City dashboard · Year <span id="year"></span></h2>
+        <div class="stats">
+          <div class="stat"><span>Difficulty</span><strong id="difficulty"></strong></div>
+          <div class="stat"><span>City treasury</span><strong id="cash"></strong></div>
+          <div class="stat"><span>Debt</span><strong id="debt"></strong></div>
+          <div class="stat"><span>Residents</span><strong id="people"></strong></div>
+          <div class="stat"><span>Housing capacity</span><strong id="housing-capacity"></strong></div>
+          <div class="stat">
+            <span>Sustainability</span><strong id="sustainability"></strong>
+            <div class="meter"><div id="eco-bar"></div></div>
+          </div>
+          <div class="stat">
+            <span>Happiness</span><strong id="happiness"></strong>
+            <div class="meter"><div id="happy-bar"></div></div>
+          </div>
+          <div class="stat">
+            <span>Pollution</span><strong id="pollution"></strong>
+            <div class="meter"><div id="pollution-bar"></div></div>
+          </div>
+          <div class="stat"><span>Technology</span><strong id="technology"></strong></div>
+          <div class="stat"><span>Hospitals</span><strong id="hospital-count"></strong></div>
+          <div class="stat"><span>Mayoral reelections</span><strong id="elections-won"></strong></div>
+          <div class="stat"><span>Project income / year</span><strong id="project-income"></strong></div>
+          <div class="stat"><span>Residents attracted / year</span><strong id="attraction-forecast"></strong></div>
+        </div>
+        <p id="forecast" class="muted" style="margin:16px 0 0"></p>
+      </section>
+
+      <section class="panel">
+        <h2>City projects</h2>
+
+        <details class="project-section" open>
+          <summary>🏠 Residence</summary>
+          <div id="residence-projects" class="project-grid"></div>
+        </details>
+
+        <details class="project-section" open>
+          <summary>⚡ Power</summary>
+          <div id="power-projects" class="project-grid"></div>
+        </details>
+
+        <details class="project-section" open>
+          <summary>🎭 Entertainment &amp; Community</summary>
+          <div id="entertainment-projects" class="project-grid"></div>
+        </details>
+
+        <details class="project-section" open>
+          <summary>🏭 Industry &amp; Services</summary>
+          <div id="industry-projects" class="project-grid"></div>
+        </details>
+      </section>
+    </div>
+
+    <aside id="sidebar" class="sidebar" aria-label="City council and news">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">City information</h2>
+        <button id="toggle-sidebar" class="toggle-sidebar"
+                aria-expanded="true" aria-controls="sidebar-content"
+                onclick="toggleSidebar()">Collapse</button>
+      </div>
+
+      <div id="sidebar-content" class="sidebar-content">
+        <section class="panel">
+          <h2>City council</h2>
+          <p class="muted">Win by reaching 100 residents or winning 4 elections. Elections are every 10 years and require happiness above 75.</p>
+          <div class="button-stack">
+            <button id="end-turn" class="end-turn" onclick="endYear()">End year →</button>
+            <button id="loan-button" class="loan-button" onclick="takeLoan()">Take bank loan</button>
+            <button class="restart" onclick="restartGame()">Restart City</button>
+          </div>
+          <p id="result"></p>
+        </section>
+
+        <details class="sidebar-section" open>
+          <summary>Resident request</summary>
+          <div class="sidebar-section-content">
+            <div id="request-content" class="muted"></div>
+          </div>
+        </details>
+
+        <details class="sidebar-section" open>
+          <summary>Risky contract</summary>
+          <div class="sidebar-section-content">
+            <div id="contract-content" class="muted"></div>
+          </div>
+        </details>
+
+        <details class="sidebar-section" open>
+          <summary>Achievements</summary>
+          <div class="sidebar-section-content">
+            <div id="achievements"></div>
+          </div>
+        </details>
+
+        <details class="sidebar-section" open>
+          <summary>City news</summary>
+          <div class="sidebar-section-content">
+            <div id="log" aria-live="polite"></div>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+  const SAVE_KEY = "evergreen-city-save-v3";
+  const STARTING_POPULATION = 20;
+
+  const DIFFICULTIES = {
+    easy: { label: "Easy", cash: 200000, people: 20 },
+    medium: { label: "Medium", cash: 150000, people: 10 },
+    hard: { label: "Hard", cash: 100000, people: 5 },
+    extraHard: { label: "Extra Hard", cash: 50000, people: 1 }
+  };
+
+  const projects = [
+    {
+      id: "apartment", category: "residence", name: "Apartment Block", icon: "🏢",
+      cost: 80000, upkeep: 5000, income: 0, eco: -6, happy: 3,
+      attract: 1, housing: 10,
+      desc: "Adds housing for 10 residents. Dense construction affects sustainability."
+    },
+    {
+      id: "ecoHousing", category: "residence", name: "Eco-Housing", icon: "🏘️",
+      cost: 130000, upkeep: 6000, income: 0, eco: 5, happy: 6,
+      attract: 2, housing: 8,
+      desc: "Adds housing for 8 residents using efficient, greener materials."
+    },
+    {
+      id: "affordableHousing", category: "residence", name: "Affordable Housing", icon: "🏠",
+      cost: 45000, upkeep: 3500, income: 0, eco: -4, happy: 5,
+      attract: 1, housing: 12,
+      desc: "Adds 12 low-cost homes with a modest environmental impact."
+    },
+    {
+      id: "luxuryApartments", category: "residence", name: "Luxury Apartments", icon: "🏙️",
+      cost: 170000, upkeep: 9000, income: 25000, eco: -5, happy: 7,
+      attract: 3, housing: 15, tech: 1,
+      desc: "High-quality housing attracts residents and earns some income."
+    },
+    {
+      id: "solar", category: "power", name: "Solar Power", icon: "☀️",
+      cost: 120000, upkeep: 5000, income: 0, eco: 16, happy: 3,
+      attract: 1, tech: 1,
+      desc: "Clean electricity improves sustainability and advances renewable technology."
+    },
+    {
+      id: "wind", category: "power", name: "Wind Farm", icon: "🌬️",
+      cost: 90000, upkeep: 4000, income: 30000, eco: 12, happy: 2,
+      attract: 1, tech: 1,
+      desc: "Clean renewable power improves sustainability and earns modest income."
+    },
+    {
+      id: "hydro", category: "power", name: "Hydroelectric Dam", icon: "💧",
+      cost: 150000, upkeep: 9000, income: 70000, eco: 8, happy: -2,
+      desc: "Reliable low-carbon power earns money but disrupts local ecosystems."
+    },
+    {
+      id: "nuclear", category: "power", name: "Nuclear Power Plant", icon: "☢️",
+      cost: 180000, upkeep: 12000, income: 130000, techIncome: 130000,
+      eco: 5, happy: -5, tech: 2,
+      desc: "High-output low-carbon power earns strong income and advances technology."
+    },
+    {
+      id: "coal", category: "power", name: "Coal Power Plant", icon: "🏭",
+      cost: 35000, upkeep: 8000, income: 85000, eco: -15,
+      happy: -8, pollution: 8, emissions: 12, harmful: true,
+      desc: "Cheap, polluting power earns money but harms the city every year."
+    },
+    {
+      id: "gas", category: "power", name: "Natural Gas Plant", icon: "🔥",
+      cost: 55000, upkeep: 7000, income: 75000, eco: -8,
+      happy: -4, pollution: 5, emissions: 7, harmful: true,
+      desc: "Affordable power with less pollution than coal, but still harms air quality."
+    },
+    {
+      id: "community", category: "entertainment", name: "Community Center", icon: "🏛️",
+      cost: 95000, upkeep: 4000, income: 0, eco: 2, happy: 10,
+      attract: 3, tech: 1,
+      desc: "A public space for classes, art, events, and neighborhood activities."
+    },
+    {
+      id: "forest", category: "entertainment", name: "Urban Forest", icon: "🌳",
+      cost: 70000, upkeep: 3000, income: 0, eco: 11, happy: 5,
+      attract: 2,
+      desc: "Parks and trees clean the air and make the city greener."
+    },
+    {
+      id: "stadium", category: "entertainment", name: "Sports Stadium", icon: "🏟️",
+      cost: 160000, upkeep: 11000, income: 80000, eco: -4,
+      happy: 9, attract: 4,
+      desc: "Sporting events earn income and attract residents, but require costly upkeep."
+    },
+    {
+      id: "library", category: "entertainment", name: "Public Library", icon: "📚",
+      cost: 60000, upkeep: 3500, income: 0, eco: 2, happy: 7,
+      attract: 2, tech: 2,
+      desc: "Improves education, happiness, attraction, and technology."
+    },
+    {
+      id: "recreation", category: "entertainment", name: "Recreation Center", icon: "🏊",
+      cost: 75000, upkeep: 4500, income: 0, eco: 3, happy: 9,
+      attract: 3,
+      desc: "Provides sports, classes, and activities that improve community wellbeing."
+    },
+    {
+      id: "museum", category: "entertainment", name: "Museum", icon: "🖼️",
+      cost: 90000, upkeep: 5000, income: 20000, eco: 1,
+      happy: 8, attract: 3, tech: 1,
+      desc: "Attracts culture-minded residents and earns tourism income."
+    },
+    {
+      id: "recycling", category: "industry", name: "Recycling Center", icon: "♻️",
+      cost: 60000, upkeep: 4000, income: 0, eco: 8, happy: 2,
+      desc: "Reduces waste sent to landfill."
+    },
+    {
+      id: "transit", category: "industry", name: "Public Transit", icon: "🚌",
+      cost: 100000, upkeep: 6000, income: 0, eco: 13,
+      happy: 6, attract: 2,
+      desc: "Low-emission buses help residents get around."
+    },
+    {
+      id: "bikeLanes", category: "industry", name: "Bike Lanes", icon: "🚲",
+      cost: 50000, upkeep: 2000, income: 0, eco: 8,
+      happy: 5, attract: 2,
+      desc: "Safe cycling routes reduce traffic emissions and improve health."
+    },
+    {
+      id: "market", category: "industry", name: "Market District", icon: "🏬",
+      cost: 80000, upkeep: 5000, income: 60000, eco: -3,
+      happy: 2, attract: 1,
+      desc: "Creates jobs and earns money, with a small sustainability cost."
+    },
+    {
+      id: "cleanTech", category: "industry", name: "Clean-Tech Hub", icon: "💻",
+      cost: 140000, upkeep: 8000, income: 100000, techIncome: 100000,
+      eco: 5, happy: 3, attract: 1, tech: 3,
+      desc: "Green businesses earn money, advance technology, and boost sustainability."
+    },
+    {
+      id: "hospital", category: "industry", name: "Hospital", icon: "🏥",
+      cost: 110000, upkeep: 10000, income: 0, eco: 0,
+      happy: 8, attract: 1, tech: 1, hospital: true,
+      desc: "Improves healthcare and technology. Hospitals reduce disaster damage."
+    },
+    {
+      id: "bank", category: "industry", name: "Bank", icon: "🏦",
+      cost: 70000, upkeep: 3000, income: 12000, eco: 0,
+      happy: 1, bank: true,
+      desc: "Adds $100,000 of borrowing capacity. Loans carry yearly interest."
+    }
+  ];
+
+  const achievementDefinitions = [
+    { id: "population25", title: "Growing Town", description: "Reach 25 residents.", reward: 25000,
+      check: s => s.people >= 25 },
+    { id: "population50", title: "Bustling City", description: "Reach 50 residents.", reward: 50000,
+      check: s => s.people >= 50 },
+    { id: "population100", title: "City of 100", description: "Reach 100 residents.", reward: 100000,
+      check: s => s.people >= 100 },
+    { id: "firstHospital", title: "Healthy City", description: "Build your first hospital.", reward: 20000,
+      check: s => s.hospitals >= 1 },
+    { id: "technology5", title: "Innovation Leader", description: "Reach technology level 5.", reward: 30000,
+      check: s => s.technology >= 5 },
+    { id: "greenCity", title: "Green City", description: "Reach 80 sustainability.", reward: 35000,
+      check: s => s.eco >= 80 },
+    { id: "firstElection", title: "Public Trust", description: "Win your first mayoral election.", reward: 30000,
+      check: s => s.electionsWon >= 1 },
+    { id: "fourElections", title: "Long-serving Mayor", description: "Win four elections.", reward: 100000,
+      check: s => s.electionsWon >= 4 },
+    { id: "contract", title: "Deal Maker", description: "Complete a risky contract successfully.", reward: 25000,
+      check: s => s.contractsSucceeded >= 1 }
+  ];
+
+  function createInitialState(difficultyName = "easy") {
+    const difficulty = DIFFICULTIES[difficultyName] || DIFFICULTIES.easy;
+
+    return {
+      year: 1,
+      cash: difficulty.cash,
+      people: difficulty.people,
+      housingCapacity: difficulty.people,
+      eco: 50,
+      happiness: 50,
+      pollution: 0,
+      projectIncome: 0,
+      techProjectIncome: 0,
+      totalUpkeep: 0,
+      attraction: 0,
+      technology: 0,
+      hospitals: 0,
+      banks: 0,
+      emissionsPerYear: 0,
+      projectsBuilt: 0,
+      techIncomeBonus: 0,
+      electionsWon: 0,
+      contractsSucceeded: 0,
+      difficulty: difficultyName,
+      started: true,
+      sidebarCollapsed: false,
+      finished: false,
+      news: [],
+      yearSummary: null,
+      residentRequest: null,
+      contractOffer: null,
+      pendingContract: null,
+      achievements: []
+    };
+  }
+
+  function loadGame() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (saved && saved.version === 3 && saved.state) {
+        const base = createInitialState(saved.state.difficulty || "easy");
+        return { ...base, ...saved.state };
+      }
+    } catch (error) {
+      console.warn("Could not load saved city.", error);
+    }
+
+    return { ...createInitialState("easy"), started: false };
+  }
+
+  let state = loadGame();
+  let activeTurnMessages = null;
+
+  const money = value => "$" + Math.round(value).toLocaleString();
+  const debt = () => Math.max(0, -state.cash);
+  const bankCreditLimit = () => state.banks * 100000;
+
+  function saveGame() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 3, state }));
+    } catch (error) {
+      console.warn("Could not save city.", error);
+    }
+  }
+
+  function startDifficulty(name) {
+    state = createInitialState(name);
+    state.started = true;
+    document.getElementById("difficulty-screen").hidden = true;
+
+    addNews(
+      `${DIFFICULTIES[name].label} city started with ${money(state.cash)} and ${state.people} residents.`,
+      "good"
+    );
+    generateResidentRequest();
+    generateContractOffer();
+    saveGame();
+    render();
+  }
+
+  function currentProjectIncome(multiplier = 1) {
+    const populationScale = state.people / STARTING_POPULATION;
+    const standardIncome = state.projectIncome - state.techProjectIncome;
+    const techIncome = state.techProjectIncome * (1 + state.techIncomeBonus);
+    return Math.max(0, (standardIncome + techIncome) * populationScale * multiplier);
+  }
+
+  function projectedArrivals() {
+    if (
+      state.eco < 50 ||
+      state.happiness < 50 ||
+      state.cash <= 0 ||
+      state.people >= state.housingCapacity
+    ) return 0;
+
+    const base = state.eco >= 70 && state.happiness >= 70 ? 2 : 1;
+    return Math.min(
+      5,
+      base + Math.floor(state.attraction / 3),
+      state.housingCapacity - state.people
+    );
+  }
+
+  function addNews(message, type = "normal") {
+    state.news.unshift({ message, type });
+    state.news = state.news.slice(0, 50);
+    if (activeTurnMessages) activeTurnMessages.push(message);
+    renderNews();
+  }
+
+  function renderNews() {
+    const log = document.getElementById("log");
+    if (!log) return;
+    log.replaceChildren();
+
+    for (const entry of state.news) {
+      const item = document.createElement("div");
+      item.className = "event";
+      if (entry.type === "warning") item.classList.add("warning");
+      if (entry.type === "good") item.classList.add("good-news");
+      item.textContent = entry.message;
+      log.append(item);
+    }
+  }
+
+  function toggleSidebar() {
+    state.sidebarCollapsed = !state.sidebarCollapsed;
+    applySidebarState();
+    saveGame();
+  }
+
+  function applySidebarState() {
+    const sidebar = document.getElementById("sidebar");
+    const layout = document.getElementById("layout");
+    const button = document.getElementById("toggle-sidebar");
+
+    sidebar.classList.toggle("collapsed", state.sidebarCollapsed);
+    layout.classList.toggle("sidebar-collapsed", state.sidebarCollapsed);
+    button.textContent = state.sidebarCollapsed ? "›" : "Collapse";
+    button.setAttribute("aria-expanded", String(!state.sidebarCollapsed));
+  }
+
+  function buildProject(project) {
+    if (!state.started || state.finished) return;
+
+    const balanceAfterPurchase = state.cash - project.cost;
+
+    // Warn whenever this purchase is about to create or increase city debt.
+    if (state.cash >= 0 && balanceAfterPurchase < 0) {
+      const newDebt = Math.abs(balanceAfterPurchase);
+      const approved = window.confirm(
+        `Warning: buying ${project.name} will put the city in debt by ${money(newDebt)}. Continue?`
+      );
+
+      if (!approved) return;
+    }
+
+    state.cash -= project.cost;
+    state.eco = clamp(state.eco + project.eco, 0, 100);
+    state.happiness = clamp(state.happiness + project.happy, 0, 100);
+    state.pollution = clamp(state.pollution + (project.pollution || 0), 0, 100);
+    state.projectIncome += project.income;
+    state.techProjectIncome += project.techIncome || 0;
+    state.totalUpkeep += project.upkeep;
+    state.attraction += project.attract || 0;
+    state.housingCapacity += project.housing || 0;
+    state.technology += project.tech || 0;
+    state.hospitals += project.hospital ? 1 : 0;
+    state.banks += project.bank ? 1 : 0;
+    state.emissionsPerYear += project.emissions || 0;
+    state.projectsBuilt++;
+
+    addNews(
+      `${project.icon} ${project.name} built for ${money(project.cost)}.` +
+      (state.cash < 0 ? ` Treasury is now in debt by ${money(debt())}.` : ""),
+      project.harmful ? "warning" : "normal"
+    );
+
+    if (state.residentRequest?.projectId === project.id) fulfillResidentRequest();
+    checkAchievements();
+    checkVictory();
+    saveGame();
+    render();
+  }
+
+  function takeLoan() {
+    if (!state.started || state.finished || state.banks < 1) return;
+
+    const available = bankCreditLimit() - debt();
+    if (available <= 0) {
+      addNews("The bank has no additional credit available.", "warning");
+      return;
+    }
+
+    const amount = Math.min(50000, available);
+    state.cash += amount;
+    addNews(`The bank issued a ${money(amount)} loan. Annual interest is 5%.`);
+    saveGame();
+    render();
+  }
+
+  function generateResidentRequest() {
+    const options = [
+      { projectId: "bikeLanes", text: "Residents want safer bike lanes and cleaner streets." },
+      { projectId: "recreation", text: "Families are requesting a recreation center." },
+      { projectId: "library", text: "Residents are asking for a public library." },
+      { projectId: "hospital", text: "Residents want better healthcare; they request a hospital." },
+      { projectId: "affordableHousing", text: "Residents need more affordable homes." },
+      { projectId: "transit", text: "Commuters are asking for improved public transit." },
+      { projectId: "forest", text: "Residents want more parks and green space." },
+      { projectId: "community", text: "The community is asking for a neighborhood center." }
+    ];
+
+    state.residentRequest = {
+      ...options[Math.floor(Math.random() * options.length)],
+      fulfilled: false
+    };
+  }
+
+  function fulfillResidentRequest() {
+    if (!state.residentRequest || state.residentRequest.fulfilled) return;
+
+    state.residentRequest.fulfilled = true;
+    state.happiness = clamp(state.happiness + 6, 0, 100);
+    addNews("Residents are pleased that their request was fulfilled. Happiness +6.", "good");
+  }
+
+  function generateContractOffer() {
+    const offers = [
+      { name: "Rapid Delivery Contract", reward: 50000, penalty: 70000,
+        text: "A supplier offers quick cash for a risky delivery." },
+      { name: "Speculative Investment", reward: 80000, penalty: 110000,
+        text: "Invest city funds in a high-risk business venture." },
+      { name: "Emergency Energy Deal", reward: 65000, penalty: 85000,
+        text: "A temporary energy deal could pay well, but may backfire." },
+      { name: "Tourism Promotion", reward: 45000, penalty: 60000,
+        text: "Pay a promoter now for a chance at a big tourism return." }
+    ];
+
+    state.contractOffer = Math.random() < 0.65
+      ? offers[Math.floor(Math.random() * offers.length)]
+      : null;
+  }
+
+  function acceptContract() {
+    if (!state.contractOffer || state.pendingContract || state.finished) return;
+
+    state.pendingContract = { ...state.contractOffer };
+    state.contractOffer = null;
+    addNews(
+      `Risky contract accepted: ${state.pendingContract.name}. It will resolve at the end of this year.`,
+      "warning"
+    );
+    saveGame();
+    render();
+  }
+
+  function resolveContract() {
+    if (!state.pendingContract) return;
+
+    const contract = state.pendingContract;
+    state.pendingContract = null;
+    const successChance = Math.min(0.9, 0.6 + state.technology * 0.03);
+
+    if (Math.random() < successChance) {
+      state.cash += contract.reward;
+      state.contractsSucceeded++;
+      addNews(`Contract succeeded! ${contract.name} earned ${money(contract.reward)}.`, "good");
+    } else {
+      state.cash -= contract.penalty;
+      state.happiness = clamp(state.happiness - 4, 0, 100);
+      state.pollution = clamp(state.pollution + 5, 0, 100);
+      addNews(
+        `Contract failed. ${contract.name} cost ${money(contract.penalty)}; ` +
+        "pollution +5 and happiness -4.",
+        "warning"
+      );
+    }
+
+    checkAchievements();
+  }
+
+  function hospitalMitigation() {
+    return Math.min(0.75, state.hospitals * 0.25);
+  }
+
+  function applyDisaster(name, effects) {
+    const severity = 1 - hospitalMitigation();
+    const populationLost = Math.min(state.people, Math.ceil(effects.people * severity));
+    const repairCost = Math.round(effects.damage * severity);
+    const incomeMultiplier = Math.max(0.25, 1 - effects.incomeLoss * severity);
+
+    state.people -= populationLost;
+    state.eco = clamp(state.eco - Math.ceil(effects.eco * severity), 0, 100);
+    state.happiness = clamp(state.happiness - Math.ceil(effects.happy * severity), 0, 100);
+    state.pollution = clamp(state.pollution + effects.pollution, 0, 100);
+    state.cash -= repairCost;
+
+    addNews(
+      `${name}! ${populationLost} residents were lost, repairs cost ${money(repairCost)}, ` +
+      `and this year's project income is reduced by ${Math.round((1 - incomeMultiplier) * 100)}%.` +
+      (state.hospitals
+        ? ` Hospitals reduced damage by ${Math.round(hospitalMitigation() * 100)}%.`
+        : ""),
+      "warning"
+    );
+
+    return incomeMultiplier;
+  }
+
+  function rollDisaster() {
+    const chance = Math.min(0.75, 0.18 + state.pollution * 0.005);
+    if (Math.random() >= chance) return 1;
+
+    const disasters = [
+      { name: "Wildfire", weight: 1 + state.pollution / 25,
+        effects: { people: 5, damage: 45000, incomeLoss: 0.50, eco: 9, happy: 8, pollution: 18 } },
+      { name: "Drought", weight: 1 + state.pollution / 35,
+        effects: { people: 3, damage: 30000, incomeLoss: 0.35, eco: 7, happy: 6, pollution: 8 } },
+      { name: "Heatwave", weight: 1 + state.pollution / 30,
+        effects: { people: 4, damage: 35000, incomeLoss: 0.40, eco: 5, happy: 9, pollution: 12 } }
+    ];
+
+    const total = disasters.reduce((sum, item) => sum + item.weight, 0);
+    let pick = Math.random() * total;
+
+    for (const item of disasters) {
+      pick -= item.weight;
+      if (pick <= 0) return applyDisaster(item.name, item.effects);
+    }
+    return 1;
+  }
+
+  function rollGoodEvent() {
+    const chance = Math.min(0.8, 0.08 + state.technology * 0.04);
+    if (Math.random() >= chance) return;
+
+    const technologyWeight = Math.max(1, state.technology);
+    const festivalWeight = Math.max(1, state.technology + 1);
+
+    if (Math.random() * (technologyWeight + festivalWeight) < technologyWeight) {
+      state.techIncomeBonus += 0.15;
+      addNews("Technology boom! Tech project income increased by 15%. Bonuses stack.", "good");
+    } else {
+      const arrivals = Math.min(
+        state.housingCapacity - state.people,
+        Math.max(2, Math.ceil(state.people * 0.1))
+      );
+
+      state.happiness = clamp(state.happiness + 8, 0, 100);
+      if (arrivals > 0) {
+        state.people += arrivals;
+        addNews(`Community festival! Happiness improved and ${arrivals} residents moved in.`, "good");
+      } else {
+        addNews("Community festival improved happiness, but the city needs more housing.", "good");
+      }
+    }
+  }
+
+  function checkAchievements() {
+    for (const achievement of achievementDefinitions) {
+      if (state.achievements.includes(achievement.id)) continue;
+      if (!achievement.check(state)) continue;
+
+      state.achievements.push(achievement.id);
+      state.cash += achievement.reward;
+      addNews(
+        `Achievement unlocked: ${achievement.title}! Reward: ${money(achievement.reward)}.`,
+        "good"
+      );
+    }
+  }
+
+  function checkVictory() {
+    if (state.finished) return;
+
+    if (state.people >= 100) {
+      state.people = 100;
+      state.finished = true;
+      showGameOver("CITY THRIVING", "Victory! Evergreen reached 100 residents.");
+    } else if (state.electionsWon >= 4) {
+      state.finished = true;
+      showGameOver("FOUR-TIME MAYOR", "Victory! You won four mayoral elections.");
+    }
+  }
+
+  function holdMayoralElection(year) {
+    if (state.happiness > 75) {
+      state.electionsWon++;
+      addNews(
+        `Mayoral election after Year ${year}: reelected! This is election win ${state.electionsWon}.`,
+        "good"
+      );
+      checkAchievements();
+      checkVictory();
+    } else {
+      state.finished = true;
+      addNews(
+        `Mayoral election after Year ${year}: you lost. Happiness must stay above 75.`,
+        "warning"
+      );
+      showGameOver(
+        "ELECTION LOST",
+        `You lost the election after Year ${year}. Happiness was ${state.happiness}/100.`
+      );
+    }
+  }
+
+  function showGameOver(title, message) {
+    document.getElementById("game-over-title").textContent = title;
+    document.getElementById("game-over-message").textContent = message;
+    document.getElementById("game-over").hidden = false;
+  }
+
+  function showYearSummary(yearEnded, before, messages) {
+    state.yearSummary = {
+      year: yearEnded,
+      changes: [
+        `Residents: ${before.people} → ${state.people} (${signed(state.people - before.people)}).`,
+        `Treasury: ${money(before.cash)} → ${money(state.cash)} (${signedMoney(state.cash - before.cash)}).`,
+        `Sustainability: ${before.eco}/100 → ${state.eco}/100 (${signed(state.eco - before.eco)}).`,
+        `Happiness: ${before.happiness}/100 → ${state.happiness}/100 (${signed(state.happiness - before.happiness)}).`,
+        `Pollution: ${before.pollution}/100 → ${state.pollution}/100 (${signed(state.pollution - before.pollution)}).`
+      ],
+      messages: messages.length ? messages : ["The year passed without major events."]
+    };
+    renderYearSummary();
+  }
+
+  function renderYearSummary() {
+    if (!state.yearSummary) return;
+
+    document.getElementById("summary-title").textContent =
+      `Year ${state.yearSummary.year} summary`;
+
+    const list = document.getElementById("summary-list");
+    list.replaceChildren();
+
+    for (const text of [...state.yearSummary.changes, ...state.yearSummary.messages]) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      list.append(item);
+    }
+
+    document.getElementById("year-summary").hidden = false;
+  }
+
+  function closeYearSummary() {
+    document.getElementById("year-summary").hidden = true;
+    state.yearSummary = null;
+    saveGame();
+  }
+
+  function endYear() {
+    if (!state.started || state.finished) return;
+
+    const before = {
+      cash: state.cash,
+      people: state.people,
+      eco: state.eco,
+      happiness: state.happiness,
+      pollution: state.pollution
+    };
+
+    const yearEnded = state.year;
+    activeTurnMessages = [];
+
+    if (state.residentRequest && !state.residentRequest.fulfilled) {
+      state.happiness = clamp(state.happiness - 5, 0, 100);
+      addNews("Residents are disappointed their request was ignored. Happiness -5.", "warning");
+    }
+
+    const incomeMultiplier = rollDisaster();
+    rollGoodEvent();
+    resolveContract();
+
+    if (state.emissionsPerYear > 0) {
+      state.pollution = clamp(state.pollution + state.emissionsPerYear, 0, 100);
+      state.eco = clamp(state.eco - Math.ceil(state.emissionsPerYear / 4), 0, 100);
+      addNews(`Power-plant emissions added ${state.emissionsPerYear} pollution this year.`, "warning");
+    }
+
+    if (state.pollution > 0) {
+      state.eco = clamp(state.eco - Math.ceil(state.pollution / 25), 0, 100);
+    }
+
+    const residentIncome = state.people * 10000;
+    const projectIncome = currentProjectIncome(incomeMultiplier);
+    const interest = Math.ceil(debt() * 0.05);
+    const upkeep = state.totalUpkeep;
+    const netIncome = residentIncome + projectIncome - upkeep - interest;
+
+    state.cash += netIncome;
+    addNews(
+      `Year ${yearEnded} finances: ${money(residentIncome)} resident income + ` +
+      `${money(projectIncome)} project income − ${money(upkeep)} upkeep − ` +
+      `${money(interest)} debt interest = ${money(netIncome)} net.`
+    );
+
+    const crisisReasons = [];
+    if (state.eco <= 0) crisisReasons.push("sustainability collapsed");
+    if (state.happiness <= 0) crisisReasons.push("happiness collapsed");
+
+    if (crisisReasons.length) {
+      const departed = Math.min(state.people, Math.max(5, Math.ceil(state.people * 0.25)));
+      state.people -= departed;
+      state.happiness = clamp(state.happiness - 10, 0, 100);
+      addNews(`City crisis: ${crisisReasons.join(" and ")}. ${departed} residents left.`, "warning");
+    } else if (state.eco < 35) {
+      const departed = Math.min(state.people, 3);
+      state.people -= departed;
+      state.happiness = clamp(state.happiness - 8, 0, 100);
+      addNews(`${departed} residents left because sustainability fell below 35.`, "warning");
+    } else {
+      state.happiness = clamp(state.happiness + (state.eco >= 50 ? 1 : -2), 0, 100);
+      const arrivals = projectedArrivals();
+
+      if (arrivals > 0) {
+        state.people += arrivals;
+        addNews(
+          `${arrivals} new resident${arrivals === 1 ? " was" : "s were"} attracted to your city!`,
+          "good"
+        );
+      }
+    }
+
+    if (state.people <= 0) {
+      state.people = 0;
+      state.finished = true;
+      showGameOver("GAME OVER", "Your city has run out of residents.");
+    }
+
+    state.year++;
+    checkAchievements();
+    checkVictory();
+
+    if (!state.finished && yearEnded % 10 === 0) {
+      holdMayoralElection(yearEnded);
+    }
+
+    if (!state.finished) {
+      state.residentRequest = null;
+      generateResidentRequest();
+      generateContractOffer();
+    }
+
+    const messages = activeTurnMessages;
+    activeTurnMessages = null;
+
+    showYearSummary(yearEnded, before, messages);
+    saveGame();
+    render();
+  }
+
+  function restartGame() {
+    localStorage.removeItem(SAVE_KEY);
+    state = { ...createInitialState("easy"), started: false };
+
+    document.getElementById("difficulty-screen").hidden = false;
+    document.getElementById("game-over").hidden = true;
+    document.getElementById("year-summary").hidden = true;
+    document.getElementById("result").textContent = "";
+    render();
+    saveGame();
+  }
+
+  function renderProjects(category, containerId) {
+    const container = document.getElementById(containerId);
+    container.replaceChildren();
+
+    for (const project of projects.filter(item => item.category === category)) {
+      const card = document.createElement("article");
+      card.className = "project";
+      if (project.harmful) card.classList.add("harmful");
+
+      const title = document.createElement("h3");
+      title.textContent = `${project.icon} ${project.name}`;
+      card.append(title);
+
+      if (project.harmful) {
+        const badge = document.createElement("span");
+        badge.className = "risk-label";
+        badge.textContent = "⚠ POLLUTING CHOICE";
+        card.append(badge);
+      }
+
+      const scaledIncome = project.income * (state.people / STARTING_POPULATION);
+      const detail = document.createElement("p");
+      detail.textContent =
+        `${project.desc} Sustainability ${project.eco >= 0 ? "+" : ""}${project.eco}, ` +
+        `happiness ${project.happy >= 0 ? "+" : ""}${project.happy}.` +
+        (project.income > 0 ? ` Income: ${money(scaledIncome)}/year at current population.` : "") +
+        ` Upkeep: ${money(project.upkeep)}/year.` +
+        (project.housing ? ` Housing capacity +${project.housing}.` : "") +
+        (project.bank ? " Bank credit capacity +$100,000." : "") +
+        (project.emissions ? ` Adds ${project.emissions} pollution each year.` : "") +
+        (project.hospital ? " Reduces disaster damage." : "");
+
+      const button = document.createElement("button");
+      button.textContent = `Build · ${money(project.cost)}`;
+      button.disabled = !state.started || state.finished;
+      button.onclick = () => buildProject(project);
+
+      card.append(detail, button);
+      container.append(card);
+    }
+  }
+
+  function renderRequest() {
+    const area = document.getElementById("request-content");
+    area.replaceChildren();
+
+    if (!state.started || !state.residentRequest) {
+      area.textContent = state.started ? "No active request." : "Choose a difficulty to start.";
+      return;
+    }
+
+    const request = state.residentRequest;
+    const text = document.createElement("p");
+    text.textContent =
+      request.text +
+      (request.fulfilled
+        ? " Thank you, Mayor!"
+        : " Build the requested project before year-end to gain +6 happiness.");
+    area.append(text);
+
+    if (!request.fulfilled) {
+      const project = projects.find(item => item.id === request.projectId);
+      const button = document.createElement("button");
+      button.textContent = `Approve ${project.name} · ${money(project.cost)}`;
+      button.disabled = state.finished;
+      button.onclick = fulfillRequestNow;
+      area.append(button);
+    }
+  }
+
+  function renderContract() {
+    const area = document.getElementById("contract-content");
+    area.replaceChildren();
+
+    if (!state.started) {
+      area.textContent = "Choose a difficulty to see contract offers.";
+      return;
+    }
+
+    if (state.pendingContract) {
+      const text = document.createElement("p");
+      text.textContent =
+        `${state.pendingContract.name} is active. It may earn ` +
+        `${money(state.pendingContract.reward)} or cost ${money(state.pendingContract.penalty)} at year-end.`;
+      area.append(text);
+    } else if (state.contractOffer) {
+      const offer = state.contractOffer;
+      const text = document.createElement("p");
+      text.textContent =
+        `${offer.text} Success pays ${money(offer.reward)}; failure costs ${money(offer.penalty)}.`;
+      const button = document.createElement("button");
+      button.textContent = "Accept risky contract";
+      button.disabled = state.finished;
+      button.onclick = acceptContract;
+      area.append(text, button);
+    } else {
+      area.textContent = "No contract offer right now.";
+    }
+  }
+
+  function renderAchievements() {
+    const area = document.getElementById("achievements");
+    area.replaceChildren();
+
+    for (const achievement of achievementDefinitions) {
+      const item = document.createElement("div");
+      const completed = state.achievements.includes(achievement.id);
+      item.className = `achievement${completed ? " completed" : ""}`;
+      item.textContent =
+        `${completed ? "🏆" : "🔒"} ${achievement.title}: ${achievement.description} ` +
+        `Reward: ${money(achievement.reward)}${completed ? " — claimed" : ""}`;
+      area.append(item);
+    }
+  }
+
+  function render() {
+    document.getElementById("difficulty").textContent =
+      DIFFICULTIES[state.difficulty]?.label || "—";
+    document.getElementById("year").textContent = state.year;
+    document.getElementById("cash").textContent = money(state.cash);
+    document.getElementById("debt").textContent = money(debt());
+    document.getElementById("people").textContent = state.people;
+    document.getElementById("housing-capacity").textContent =
+      `${state.people} / ${state.housingCapacity}`;
+    document.getElementById("sustainability").textContent = `${state.eco}/100`;
+    document.getElementById("happiness").textContent = `${state.happiness}/100`;
+    document.getElementById("pollution").textContent = `${state.pollution}/100`;
+    document.getElementById("technology").textContent = state.technology;
+    document.getElementById("hospital-count").textContent = state.hospitals;
+    document.getElementById("elections-won").textContent = `${state.electionsWon} / 4`;
+    document.getElementById("project-income").textContent = money(currentProjectIncome());
+    document.getElementById("attraction-forecast").textContent = `+${projectedArrivals()}`;
+
+    const residentIncome = state.people * 10000;
+    const projectIncome = currentProjectIncome();
+    const interest = Math.ceil(debt() * 0.05);
+    const net = residentIncome + projectIncome - state.totalUpkeep - interest;
+    const nextElection = Math.ceil(state.year / 10) * 10;
+
+    document.getElementById("forecast").textContent =
+      `Next year estimate: ${money(residentIncome)} resident income + ` +
+      `${money(projectIncome)} project income − ${money(state.totalUpkeep)} upkeep − ` +
+      `${money(interest)} debt interest = ${money(net)} net. Next election: Year ${nextElection}.`;
+
+    document.getElementById("eco-bar").style.width = `${state.eco}%`;
+    document.getElementById("eco-bar").style.background =
+      state.eco < 35 ? "#ff9384" : "#88db9c";
+    document.getElementById("happy-bar").style.width = `${state.happiness}%`;
+    document.getElementById("pollution-bar").style.width = `${state.pollution}%`;
+    document.getElementById("pollution-bar").style.background =
+      state.pollution >= 50 ? "#ff9384" : "#f2cf79";
+
+    document.getElementById("end-turn").disabled = !state.started || state.finished;
+    document.getElementById("loan-button").disabled =
+      !state.started ||
+      state.finished ||
+      state.banks < 1 ||
+      debt() >= bankCreditLimit();
+
+    renderProjects("residence", "residence-projects");
+    renderProjects("power", "power-projects");
+    renderProjects("entertainment", "entertainment-projects");
+    renderProjects("industry", "industry-projects");
+
+    renderRequest();
+    renderContract();
+    renderAchievements();
+    renderNews();
+    applySidebarState();
+  }
+
+  function signed(value) {
+    return value > 0 ? `+${value}` : String(value);
+  }
+
+  function signedMoney(value) {
+    return value > 0 ? `+${money(value)}` : `-${money(Math.abs(value))}`;
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function fulfillRequestNow() {
+    if (!state.residentRequest || state.residentRequest.fulfilled || state.finished) return;
+
+    const project = projects.find(
+      item => item.id === state.residentRequest.projectId
+    );
+
+    if (project) buildProject(project);
+  }
+
+  document.getElementById("difficulty-screen").hidden = state.started;
+
+  if (state.started && state.news.length === 0) {
+    addNews("Welcome to Evergreen. Choose projects carefully and listen to residents.");
+  }
+
+  if (state.started && !state.residentRequest) generateResidentRequest();
+  if (state.started && !state.contractOffer && !state.pendingContract) generateContractOffer();
+
+  render();
+  saveGame();
+</script>
+</body>
+</html>
